@@ -1,47 +1,46 @@
 import java.util.*;
 
-class Reservation {
-    String id, roomType, roomId;
+class BookingProcessor extends Thread {
 
-    Reservation(String id, String roomType, String roomId) {
-        this.id = id;
-        this.roomType = roomType;
-        this.roomId = roomId;
+    static Queue<String> queue = new LinkedList<>();
+    static Map<String,Integer> inventory = new HashMap<>();
+
+    public void run() {
+        processBooking();
+    }
+
+    public static synchronized void processBooking() {
+
+        if(queue.isEmpty()) return;
+
+        String guest = queue.poll();
+
+        if(inventory.get("Standard") > 0) {
+            inventory.put("Standard", inventory.get("Standard") - 1);
+            System.out.println(guest + " booking confirmed.");
+        }
+        else {
+            System.out.println(guest + " booking failed. No rooms.");
+        }
     }
 }
 
-public class HotelBookingAppgit add .
-        {
-
-    static Map<String, Integer> inventory = new HashMap<>();
-    static Map<String, Reservation> bookings = new HashMap<>();
-    static Stack<String> rollbackStack = new Stack<>();
-
-    public static void cancelBooking(String reservationId) {
-
-        if (!bookings.containsKey(reservationId)) {
-            System.out.println("Cancellation failed: Reservation not found");
-            return;
-        }
-
-        Reservation r = bookings.remove(reservationId);
-
-        rollbackStack.push(r.roomId);
-
-        inventory.put(r.roomType, inventory.get(r.roomType) + 1);
-
-        System.out.println("Booking cancelled: " + reservationId);
-        System.out.println("Released Room ID: " + rollbackStack.pop());
-    }
+public class HotelBookingApp{
 
     public static void main(String[] args) {
 
-        inventory.put("Standard", 1);
+        BookingProcessor.inventory.put("Standard",2);
 
-        Reservation r1 = new Reservation("RES101", "Standard", "ST101");
-        bookings.put(r1.id, r1);
+        BookingProcessor.queue.add("Alice");
+        BookingProcessor.queue.add("Bob");
+        BookingProcessor.queue.add("Charlie");
 
-        cancelBooking("RES101");
-        cancelBooking("RES101"); // invalid second cancellation
+        Thread t1 = new BookingProcessor();
+        Thread t2 = new BookingProcessor();
+        Thread t3 = new BookingProcessor();
+
+        t1.start();
+        t2.start();
+        t3.start();
     }
 }
