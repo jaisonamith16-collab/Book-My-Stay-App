@@ -1,43 +1,47 @@
 import java.util.*;
 
-class InvalidBookingException extends Exception {
-    InvalidBookingException(String message) {
-        super(message);
+class Reservation {
+    String id, roomType, roomId;
+
+    Reservation(String id, String roomType, String roomId) {
+        this.id = id;
+        this.roomType = roomType;
+        this.roomId = roomId;
     }
 }
 
-public class HotelBookingApp {
+public class HotelBookingAppgit add .
+        {
 
     static Map<String, Integer> inventory = new HashMap<>();
+    static Map<String, Reservation> bookings = new HashMap<>();
+    static Stack<String> rollbackStack = new Stack<>();
 
-    static void validateBooking(String roomType) throws InvalidBookingException {
+    public static void cancelBooking(String reservationId) {
 
-        if (!inventory.containsKey(roomType))
-            throw new InvalidBookingException("Invalid Room Type: " + roomType);
+        if (!bookings.containsKey(reservationId)) {
+            System.out.println("Cancellation failed: Reservation not found");
+            return;
+        }
 
-        if (inventory.get(roomType) <= 0)
-            throw new InvalidBookingException("No rooms available for " + roomType);
+        Reservation r = bookings.remove(reservationId);
+
+        rollbackStack.push(r.roomId);
+
+        inventory.put(r.roomType, inventory.get(r.roomType) + 1);
+
+        System.out.println("Booking cancelled: " + reservationId);
+        System.out.println("Released Room ID: " + rollbackStack.pop());
     }
 
     public static void main(String[] args) {
 
-        inventory.put("Standard", 2);
-        inventory.put("Deluxe", 1);
-        inventory.put("Suite", 0);
+        inventory.put("Standard", 1);
 
-        String[] requests = {"Standard", "Suite", "Premium"};
+        Reservation r1 = new Reservation("RES101", "Standard", "ST101");
+        bookings.put(r1.id, r1);
 
-        for (String room : requests) {
-
-            try {
-                validateBooking(room);
-
-                inventory.put(room, inventory.get(room) - 1);
-                System.out.println("Booking confirmed for " + room);
-
-            } catch (InvalidBookingException e) {
-                System.out.println("Booking failed: " + e.getMessage());
-            }
-        }
+        cancelBooking("RES101");
+        cancelBooking("RES101"); // invalid second cancellation
     }
 }
