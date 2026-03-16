@@ -1,70 +1,57 @@
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.*;
 
-class Reservation {
+class BookingRequest {
+    String guestName, roomType;
 
-    private String guestName;
-    private String roomType;
-
-    public Reservation(String guestName, String roomType) {
+    BookingRequest(String guestName, String roomType) {
         this.guestName = guestName;
         this.roomType = roomType;
-    }
-
-    public String getGuestName() {
-        return guestName;
-    }
-
-    public String getRoomType() {
-        return roomType;
-    }
-
-    public void displayReservation() {
-        System.out.println("Guest: " + guestName + " | Requested Room: " + roomType);
-    }
-}
-
-class BookingRequestQueue {
-
-    private Queue<Reservation> requestQueue;
-
-    public BookingRequestQueue() {
-        requestQueue = new LinkedList<>();
-    }
-
-    public void addRequest(Reservation reservation) {
-        requestQueue.offer(reservation);
-        System.out.println("Booking request added for " + reservation.getGuestName());
-    }
-
-    public void displayQueue() {
-        System.out.println("\nCurrent Booking Request Queue:");
-
-        if (requestQueue.isEmpty()) {
-            System.out.println("No booking requests.");
-            return;
-        }
-
-        for (Reservation reservation : requestQueue) {
-            reservation.displayReservation();
-        }
     }
 }
 
 public class HotelBookingApp {
 
+    static Queue<BookingRequest> queue = new LinkedList<>();
+    static Set<String> allocatedRooms = new HashSet<>();
+    static Map<String, Set<String>> roomMap = new HashMap<>();
+    static Map<String, Integer> inventory = new HashMap<>();
+
     public static void main(String[] args) {
 
-        BookingRequestQueue bookingQueue = new BookingRequestQueue();
+        inventory.put("Standard", 2);
+        inventory.put("Deluxe", 1);
+        inventory.put("Suite", 1);
 
-        Reservation r1 = new Reservation("Alice", "Single Room");
-        Reservation r2 = new Reservation("Bob", "Double Room");
-        Reservation r3 = new Reservation("Charlie", "Suite Room");
+        queue.add(new BookingRequest("Alice","Standard"));
+        queue.add(new BookingRequest("Bob","Deluxe"));
+        queue.add(new BookingRequest("Charlie","Suite"));
 
-        bookingQueue.addRequest(r1);
-        bookingQueue.addRequest(r2);
-        bookingQueue.addRequest(r3);
+        while(!queue.isEmpty()){
 
-        bookingQueue.displayQueue();
+            BookingRequest req = queue.poll();
+
+            if(inventory.getOrDefault(req.roomType,0) > 0){
+
+                String roomId;
+                do{
+                    roomId = req.roomType.substring(0,2).toUpperCase() +
+                            new Random().nextInt(100);
+                }while(allocatedRooms.contains(roomId));
+
+                allocatedRooms.add(roomId);
+
+                roomMap.putIfAbsent(req.roomType,new HashSet<>());
+                roomMap.get(req.roomType).add(roomId);
+
+                inventory.put(req.roomType, inventory.get(req.roomType)-1);
+
+                System.out.println(req.guestName +
+                        " booking confirmed. Room ID: " + roomId);
+
+            } else {
+                System.out.println(req.guestName +
+                        " booking failed. No rooms available.");
+            }
+        }
     }
 }
