@@ -1,46 +1,51 @@
+import java.io.*;
 import java.util.*;
 
-class BookingProcessor extends Thread {
+class SystemState implements Serializable {
+    Map<String,Integer> inventory;
+    List<String> bookings;
 
-    static Queue<String> queue = new LinkedList<>();
-    static Map<String,Integer> inventory = new HashMap<>();
-
-    public void run() {
-        processBooking();
-    }
-
-    public static synchronized void processBooking() {
-
-        if(queue.isEmpty()) return;
-
-        String guest = queue.poll();
-
-        if(inventory.get("Standard") > 0) {
-            inventory.put("Standard", inventory.get("Standard") - 1);
-            System.out.println(guest + " booking confirmed.");
-        }
-        else {
-            System.out.println(guest + " booking failed. No rooms.");
-        }
+    SystemState(Map<String,Integer> inventory, List<String> bookings) {
+        this.inventory = inventory;
+        this.bookings = bookings;
     }
 }
 
-public class HotelBookingApp{
+public class HotelBookingApp {
+
+    static String FILE = "systemdata.ser";
 
     public static void main(String[] args) {
 
-        BookingProcessor.inventory.put("Standard",2);
+        Map<String,Integer> inventory = new HashMap<>();
+        List<String> bookings = new ArrayList<>();
 
-        BookingProcessor.queue.add("Alice");
-        BookingProcessor.queue.add("Bob");
-        BookingProcessor.queue.add("Charlie");
+        inventory.put("Standard",2);
+        inventory.put("Deluxe",1);
 
-        Thread t1 = new BookingProcessor();
-        Thread t2 = new BookingProcessor();
-        Thread t3 = new BookingProcessor();
+        bookings.add("RES101");
+        bookings.add("RES102");
 
-        t1.start();
-        t2.start();
-        t3.start();
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(FILE));
+            out.writeObject(new SystemState(inventory, bookings));
+            out.close();
+            System.out.println("System state saved.");
+        }
+        catch(Exception e) {
+            System.out.println("Error saving data.");
+        }
+
+        try {
+            ObjectInputStream in = new ObjectInputStream(new FileInputStream(FILE));
+            SystemState state = (SystemState) in.readObject();
+            in.close();
+
+            System.out.println("Recovered Inventory: " + state.inventory);
+            System.out.println("Recovered Bookings: " + state.bookings);
+        }
+        catch(Exception e) {
+            System.out.println("No previous data found. Starting fresh.");
+        }
     }
 }
