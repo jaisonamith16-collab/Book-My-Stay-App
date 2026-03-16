@@ -1,57 +1,39 @@
 import java.util.*;
 
-class BookingRequest {
-    String guestName, roomType;
+class Service {
+    String name;
+    int cost;
 
-    BookingRequest(String guestName, String roomType) {
-        this.guestName = guestName;
-        this.roomType = roomType;
+    Service(String name, int cost) {
+        this.name = name;
+        this.cost = cost;
     }
 }
 
-public class HotelBookingApp {
-
-    static Queue<BookingRequest> queue = new LinkedList<>();
-    static Set<String> allocatedRooms = new HashSet<>();
-    static Map<String, Set<String>> roomMap = new HashMap<>();
-    static Map<String, Integer> inventory = new HashMap<>();
+public class HotelBookingApp{
 
     public static void main(String[] args) {
 
-        inventory.put("Standard", 2);
-        inventory.put("Deluxe", 1);
-        inventory.put("Suite", 1);
+        Map<String, List<Service>> reservationServices = new HashMap<>();
 
-        queue.add(new BookingRequest("Alice","Standard"));
-        queue.add(new BookingRequest("Bob","Deluxe"));
-        queue.add(new BookingRequest("Charlie","Suite"));
+        String reservationId = "RES101";
 
-        while(!queue.isEmpty()){
+        List<Service> services = new ArrayList<>();
+        services.add(new Service("Breakfast", 500));
+        services.add(new Service("Airport Pickup", 1000));
+        services.add(new Service("Spa", 1500));
 
-            BookingRequest req = queue.poll();
+        reservationServices.put(reservationId, services);
 
-            if(inventory.getOrDefault(req.roomType,0) > 0){
+        int totalCost = 0;
 
-                String roomId;
-                do{
-                    roomId = req.roomType.substring(0,2).toUpperCase() +
-                            new Random().nextInt(100);
-                }while(allocatedRooms.contains(roomId));
+        System.out.println("Services for Reservation: " + reservationId);
 
-                allocatedRooms.add(roomId);
-
-                roomMap.putIfAbsent(req.roomType,new HashSet<>());
-                roomMap.get(req.roomType).add(roomId);
-
-                inventory.put(req.roomType, inventory.get(req.roomType)-1);
-
-                System.out.println(req.guestName +
-                        " booking confirmed. Room ID: " + roomId);
-
-            } else {
-                System.out.println(req.guestName +
-                        " booking failed. No rooms available.");
-            }
+        for (Service s : reservationServices.get(reservationId)) {
+            System.out.println(s.name + " - " + s.cost);
+            totalCost += s.cost;
         }
+
+        System.out.println("Total Add-On Cost: " + totalCost);
     }
 }
