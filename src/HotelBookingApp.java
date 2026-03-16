@@ -1,39 +1,33 @@
 import java.util.*;
 
-class Service {
-    String name;
-    int cost;
+class Reservation {
+    String reservationId;
+    String guestName;
+    String roomType;
 
-    Service(String name, int cost) {
-        this.name = name;
-        this.cost = cost;
+    Reservation(String id, String guest, String room) {
+        reservationId = id;
+        guestName = guest;
+        roomType = room;
     }
 }
 
-public class HotelBookingApp{
+public class HotelBookingApp {
 
     public static void main(String[] args) {
 
-        Map<String, List<Service>> reservationServices = new HashMap<>();
+        List<Reservation> bookingHistory = new ArrayList<>();
 
-        String reservationId = "RES101";
+        bookingHistory.add(new Reservation("RES101","Alice","Standard"));
+        bookingHistory.add(new Reservation("RES102","Bob","Deluxe"));
+        bookingHistory.add(new Reservation("RES103","Charlie","Suite"));
 
-        List<Service> services = new ArrayList<>();
-        services.add(new Service("Breakfast", 500));
-        services.add(new Service("Airport Pickup", 1000));
-        services.add(new Service("Spa", 1500));
+        System.out.println("Booking History Report:");
 
-        reservationServices.put(reservationId, services);
-
-        int totalCost = 0;
-
-        System.out.println("Services for Reservation: " + reservationId);
-
-        for (Service s : reservationServices.get(reservationId)) {
-            System.out.println(s.name + " - " + s.cost);
-            totalCost += s.cost;
+        for(Reservation r : bookingHistory){
+            System.out.println(r.reservationId + " | " + r.guestName + " | " + r.roomType);
         }
 
-        System.out.println("Total Add-On Cost: " + totalCost);
+        System.out.println("Total Bookings: " + bookingHistory.size());
     }
 }
